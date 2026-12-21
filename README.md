@@ -1,9 +1,14 @@
 # Prana AI
 
-An open-source clinic intake and follow-up **template**. Three portals — patient, doctor, hospital — on one FastAPI + Next.js backend. Fork it, swap the sample data, and run your own clinic.
+An open-source clinic intake and follow-up **template**. Three portals â€” patient, doctor, hospital â€” on one FastAPI + Next.js backend. Fork it, swap the sample data, and run your own clinic.
 
 Prana is the name of the framework/system. The sample clinic, doctors, and patients are demo data you are meant to replace.
 
+
+<p align="center">
+  <video src="frontend/public/docs/prana-walkthrough.webm" width="880" controls muted loop playsinline></video>
+</p>
+<p align="center"><sub><a href="frontend/public/docs/prana-walkthrough.webm">full walkthrough video (webm)</a> — patient intake → AI doctor match → clinical brief → locked after-visit plan → hospital page</sub></p>
 ## What you get
 
 | Portal | What it does |
@@ -49,7 +54,7 @@ The backend encrypts everything a hospital admin could see in the database:
 | Patient phone numbers & location | Same at-rest encryption (also covers doctor phones) |
 
 - Cipher: **AES-256-GCM** (`cryptography` package). Encrypted values carry an `enc:v1:` prefix, so legacy/seed plaintext still reads fine and is re-encrypted on its next write.
-- Key: set `DATA_ENCRYPTION_KEY` in `.env` (base64 32-byte key, hex, or any long passphrase). If unset, the API generates a random key once and stores it in `backend/.encryption_key` — **keep that file safe**; losing it makes encrypted data unreadable.
+- Key: set `DATA_ENCRYPTION_KEY` in `.env` (base64 32-byte key, hex, or any long passphrase). If unset, the API generates a random key once and stores it in `backend/.encryption_key` â€” **keep that file safe**; losing it makes encrypted data unreadable.
 - The append-only ledger hash chain is computed over stored content, so ledger entries are deliberately *not* field-encrypted (encrypting them would break hash verification). This is a documented trade-off, not an oversight.
 - Passwords remain salted PBKDF2 hashes (`app/services/auth_crypto.py`), and the ledger keeps its append-only hash chain (`app/services/ledger_crypto.py`).
 
@@ -106,7 +111,7 @@ Open `http://localhost:3000`. Sample logins use password `prana123`.
 
 ## Optional Supabase
 
-In the SQL editor, run `supabase/migrations/001_immutable_ledger.sql`, `supabase/migrations/002_features_expansion.sql`, then `supabase/seed.sql`. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Encrypted fields (phones, location, report files/text) work the same in Postgres — the API encrypts before writing and decrypts after reading.
+In the SQL editor, run `supabase/migrations/001_immutable_ledger.sql`, `supabase/migrations/002_features_expansion.sql`, then `supabase/seed.sql`. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Encrypted fields (phones, location, report files/text) work the same in Postgres â€” the API encrypts before writing and decrypts after reading.
 
 ## Checks
 
@@ -126,4 +131,4 @@ cd frontend && npx tsc --noEmit && npm run build
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT â€” see [LICENSE](LICENSE).
