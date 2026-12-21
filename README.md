@@ -8,23 +8,14 @@ An open-source clinic intake and follow-up **template**. Three portals — patie
 
 Prana is the name of the framework/system. The sample clinic, doctors, and patients are demo data you are meant to replace. (And no, the name is not a coincidence — it is a pun for when Hanuman ji acquired the sanjeevani herb and brought Lakshman ji's life back. Thank Srirama, you noticed it.)
 
-An equilateral-triangle based system where AI is the center and hospital, doctor and patient get equal attention. The AI is not a fourth member sitting above them — it is a medium of communication.
-
-## About
-
-ngl i built this bc waiting rooms suck. u sit there for like 2 hrs, doctor talks to u for 2 mins, and half the stuff u wanted to say just vanishes from ur brain. so prana is basically "do the yapping before the visit" — ai asks u stuff one question at a time, u dump ur lab reports, doctor gets a clean brief instead of a confused stare.
-
-it's not a doctor replacement fr. ai doesn't diagnose, doesn't give meds, doesn't pretend to be smart. it's just a messenger between patient, doctor and hospital so nobody has to repeat themselves. doctor still sees 100% of the chat and decides everything.
-
-built with fastapi + next.js + whatever llm key u throw at it. sqlite by default, supabase if u want. fork it, swap the seed data, make it urs. it's a template not a product lol.
-
-also the name prana is a hanuman ji reference, if u didn't catch that ur not invited to the group chat.
+An equilateral-triangle based system where AI is the center and hospital, doctor and patient get equal attention. "
+The AI is not a fourth member sitting above them — it is a medium of communication as Sri Krishna said in the BG"
 
 <p align="center">
   <img src="frontend/public/docs/prana-history-summary.png" alt="AI history summary in the patient Intake Log" width="880">
 </p>
 <p align="center"><sub><a href="frontend/public/docs/prana-history-summary.png">AI history summary preview</a> — patient Intake Log with one-click summary of all past conversations</sub></p>
-## What you get
+##What you get
 
 | Portal | What it does |
 | --- | --- |
