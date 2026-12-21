@@ -13,6 +13,7 @@ from app.schemas import (
     AnalyzeDriveRequest,
     AnalyzeReportRequest,
     ConnectionActionRequest,
+    ConversationSummaryResponse,
     DoctorInterviewFinalizeRequest,
     DoctorInterviewMessage,
     DoctorInterviewRequest,
@@ -26,6 +27,7 @@ from app.schemas import (
     PatientReportRecord,
     ReportAnalysis,
     ReportFinding,
+    SummarizeHistoryRequest,
     UploadReportRequest,
     UserProfile,
 )
@@ -559,6 +561,92 @@ async def get_patient_mini_drive(
         reports=reports,
         connections=connections,
         intake_summary=list(dict.fromkeys(intake_summary))[-12:],
+    )
+
+
+@router.post("/patients/{patient_id}/drive/history-summary", response_model=ConversationSummaryResponse)
+async def summarize_patient_history(patient_id: str, payload: SummarizeHistoryRequest):
+    patient = await repo.get_user(patient_id)
+    if not patient or patient.role != "Patient":
+        raise HTTPException(status_code=404, detail="Patient profile not found.")
+
+    entries = await repo.get_ledger_entries(patient_id)
+    lines: List[str] = []
+    doctor_ids = set()
+    for entry in entries:
+        etype = entry.content.get("entry_type", "event")
+        if etype in ("clinical_brief", "appointment_booked", "doctor_added_patient"):
+            continue
+        if etype in ("intake_chat", "intake_reply", "post_care_query", "post_care_reply"):
+            text = entry.content.get("message") or entry.content.get("question") or ""
+        elif etype == "post_care_protocol":
+            text = (
+                f"Instructions: {entry.content.get('instructions', '')} | "
+                f"Medications: {entry.content.get('medications', [])}"
+            )
+        elif etype == "doctor_escalation":
+            text = f"Escalation: {entry.content.get('reason', '')} | Question: {entry.content.get('question', '')}"
+        elif etype == "emergency_beacon":
+            text = f"Emergency beacon ({entry.content.get('protocol', '')}): {entry.content.get('notes', '')}"
+        elif etype == "shared_doctor_record":
+            text = (
+                f"Shared record from {entry.content.get('source_doctor_name', 'colleague')}: "
+                f"{entry.content.get('note', '')}"
+            )
+        else:
+            text = str(entry.content)
+        text = str(text).strip()
+        if not text:
+            continue
+        speaker = "Patient" if entry.role == "User" else ("Doctor/System" if entry.role == "System" else "Prana AI")
+        lines.append(f"[{entry.timestamp}] {speaker} ({etype}): {text[:1500]}")
+        if entry.doctor_id:
+            doctor_ids.add(entry.doctor_id)
+
+    if not lines:
+        return ConversationSummaryResponse(
+            patient_id=patient_id,
+            summary="No conversation history to summarize yet.",
+            entry_count=0,
+            summarized_at=datetime.now(timezone.utc).isoformat(),
+        )
+
+    summary = ""
+    if settings.use_gemini or settings.openrouter_api_key.strip():
+        lang_rule = build_language_rule(payload.language)
+        sys_prompt = (
+            "You are Prana. Summarize the patient's complete conversation history across all doctors into a short, "
+            "patient-friendly history summary. Include key symptoms, timeline, reports mentioned, doctor instructions, "
+            "and open follow-ups. Do NOT diagnose, prescribe, or invent facts not present in the history. "
+            "Use plain paragraphs or short bullet points.\n"
+            f"{lang_rule}"
+        )
+        try:
+            summary = (
+                await openrouter_client.chat_completion(
+                    [
+                        {"role": "system", "content": sys_prompt},
+                        {"role": "user", "content": "\n".join(lines[-200:])},
+                    ],
+                    temperature=0.2,
+                    max_tokens=700,
+                )
+            ).strip()
+        except Exception:
+            summary = ""
+
+    if not summary:
+        # ponytail: deterministic fallback; swap for richer local summarizer if LLM output is needed offline
+        summary = (
+            f"Conversation history for {patient.full_name}: {len(lines)} logged event(s) across "
+            f"{len(doctor_ids)} doctor(s). Latest: {lines[-1][:280]}"
+        )
+
+    return ConversationSummaryResponse(
+        patient_id=patient_id,
+        summary=summary,
+        entry_count=len(lines),
+        summarized_at=datetime.now(timezone.utc).isoformat(),
     )
 
 

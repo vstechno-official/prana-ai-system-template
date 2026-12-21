@@ -744,4 +744,15 @@ class PatientMiniDriveResponse(BaseModel):
     intake_summary: List[str] = Field(default_factory=list)
 
 
+class SummarizeHistoryRequest(BaseModel):
+    language: str = Field(default="en-IN", max_length=80)
+
+
+class ConversationSummaryResponse(BaseModel):
+    patient_id: str
+    summary: str
+    entry_count: int
+    summarized_at: str
+
+
 HospitalDeskResponse.model_rebuild()

@@ -1,5 +1,6 @@
 import type {
   AppointmentRecord,
+  ConversationSummaryResponse,
   DoctorInterviewMessage,
   DoctorInterviewResponse,
   DoctorProfile,
@@ -626,6 +627,12 @@ export const api = {
     payload: { doctor_id?: string; language?: VoiceLanguage }
   ) =>
     requestJson<DriveAnalysisResponse>(`/api/patients/${patientId}/drive/analyze`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  summarizePatientHistory: (patientId: string, payload: { language?: VoiceLanguage }) =>
+    requestJson<ConversationSummaryResponse>(`/api/patients/${patientId}/drive/history-summary`, {
       method: "POST",
       body: JSON.stringify(payload),
     }),

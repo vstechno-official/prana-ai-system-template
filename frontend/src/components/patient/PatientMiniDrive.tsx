@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -13,6 +13,7 @@ import {
   Loader2,
   Plus,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Upload,
   Users,
@@ -96,7 +97,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 function severityStyle(severity: PatientAllergyItem["severity"]): string {
   if (severity === "severe") return "border-rose-300 bg-rose-50 text-rose-800";
   if (severity === "moderate") return "border-amber-300 bg-amber-50 text-amber-800";
-  return "border-[#CEDFD1] bg-[#ECF5EE] text-[#166534]";
+  return "border-[#D2E8DE] bg-[#E4F2EC] text-[#0B7A5C]";
 }
 
 export function PatientMiniDrive({
@@ -131,6 +132,8 @@ export function PatientMiniDrive({
   const [analyzingReportId, setAnalyzingReportId] = useState<string | null>(null);
   const [analyzingDrive, setAnalyzingDrive] = useState(false);
   const [driveAnalysis, setDriveAnalysis] = useState<DriveAnalysisResponse | null>(null);
+  const [summarizingHistory, setSummarizingHistory] = useState(false);
+  const [historySummary, setHistorySummary] = useState<string | null>(null);
 
   const [busyDoctorId, setBusyDoctorId] = useState<string | null>(null);
 
@@ -336,6 +339,19 @@ export function PatientMiniDrive({
     }
   }
 
+  async function handleSummarizeHistory() {
+    setSummarizingHistory(true);
+    setError(null);
+    try {
+      const res = await api.summarizePatientHistory(patientId, { language: lang });
+      setHistorySummary(res.summary);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to summarize conversation history");
+    } finally {
+      setSummarizingHistory(false);
+    }
+  }
+
   async function handleConnectionChange(
     docId: string,
     status: "pending" | "connected" | "revoked"
@@ -362,9 +378,9 @@ export function PatientMiniDrive({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-3 border border-[#D8DDD6] bg-white p-10">
-        <Loader2 className="h-5 w-5 animate-spin text-[#15803D]" />
-        <span className="font-bold text-[#161A17]">Loading Drive...</span>
+      <div className="flex items-center justify-center gap-3 border border-[#D8E0DB] bg-white p-10">
+        <Loader2 className="h-5 w-5 animate-spin text-[#0B7A5C]" />
+        <span className="font-bold text-[#1A2421]">Loading Drive...</span>
       </div>
     );
   }
@@ -380,7 +396,7 @@ export function PatientMiniDrive({
   const connectionMap = new Map(connections.map((c) => [c.doctor_id, c]));
 
   return (
-    <div className="border border-[#D8DDD6] bg-white">
+    <div className="border border-[#D8E0DB] bg-white">
       <input
         ref={fileInputRef}
         type="file"
@@ -395,12 +411,12 @@ export function PatientMiniDrive({
 
       <div className="grid grid-cols-1 md:grid-cols-12">
         {/* Google Drive-style Left Sidebar */}
-        <aside className="border-b border-[#D8DDD6] bg-[#F8F9F8] p-4 md:col-span-3 md:border-b-0 md:border-r">
+        <aside className="border-b border-[#D8E0DB] bg-[#F2F5F3] p-4 md:col-span-3 md:border-b-0 md:border-r">
           <button
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="flex w-full items-center justify-center gap-2 border border-[#166534] bg-[#166534] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#14532D] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 border border-[#0B7A5C] bg-[#0B7A5C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#085C46] disabled:opacity-50"
           >
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             Upload File
@@ -426,8 +442,8 @@ export function PatientMiniDrive({
                   onClick={() => setSection(item.id)}
                   className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm font-semibold transition ${
                     active
-                      ? "bg-[#E6F2EA] text-[#166534] border-l-4 border-[#166534]"
-                      : "text-[#3E4C43] hover:bg-[#EDF4EE]"
+                      ? "bg-[#D2E8DE] text-[#0B7A5C] border-l-4 border-[#0B7A5C]"
+                      : "text-[#5C6B65] hover:bg-[#E4F2EC]"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -437,18 +453,18 @@ export function PatientMiniDrive({
             })}
           </nav>
 
-          <div className="mt-6 border-t border-[#D8DDD6] pt-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#3E4C43]">
-              <HardDrive className="h-3.5 w-3.5 text-[#166534]" />
+          <div className="mt-6 border-t border-[#D8E0DB] pt-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#5C6B65]">
+              <HardDrive className="h-3.5 w-3.5 text-[#0B7A5C]" />
               Storage
             </div>
-            <div className="mt-2 h-2 w-full bg-[#E2E8E4]">
+            <div className="mt-2 h-2 w-full bg-[#D8E0DB]">
               <div
-                className="h-2 bg-[#166534]"
+                className="h-2 bg-[#0B7A5C]"
                 style={{ width: `${Math.max(storagePct, totalBytes > 0 ? 4 : 0)}%` }}
               />
             </div>
-            <div className="mt-1.5 text-xs text-[#3E4C43]">
+            <div className="mt-1.5 text-xs text-[#5C6B65]">
               {formatBytes(totalBytes)} of 25 MB used
             </div>
           </div>
@@ -463,15 +479,15 @@ export function PatientMiniDrive({
           )}
 
           {uploadNotice && (
-            <div className="border border-emerald-300 bg-[#ECF5EE] px-3.5 py-2.5 text-xs font-bold text-[#15803D]">
+            <div className="border border-emerald-300 bg-[#E4F2EC] px-3.5 py-2.5 text-xs font-bold text-[#0B7A5C]">
               {uploadNotice}
             </div>
           )}
 
           {section === "files" && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E9E6] pb-3">
-                <h2 className={`font-title text-[#161A17] ${seniorMode ? "text-2xl" : "text-xl"}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7EBE8] pb-3">
+                <h2 className={`font-title text-[#1A2421] ${seniorMode ? "text-2xl" : "text-xl"}`}>
                   My Files
                 </h2>
 
@@ -481,12 +497,12 @@ export function PatientMiniDrive({
                       type="button"
                       disabled={analyzingDrive}
                       onClick={handleAnalyzeAllReports}
-                      className="inline-flex items-center gap-1.5 border border-[#D8DDD6] bg-[#F8F9F8] px-3 py-1.5 text-xs font-bold text-[#161A17] hover:bg-[#EDF4EE] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 border border-[#D8E0DB] bg-[#F2F5F3] px-3 py-1.5 text-xs font-bold text-[#1A2421] hover:bg-[#E4F2EC] disabled:opacity-50"
                     >
                       {analyzingDrive ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <FileText className="h-3.5 w-3.5 text-[#166534]" />
+                        <FileText className="h-3.5 w-3.5 text-[#0B7A5C]" />
                       )}
                       Summarize All
                     </button>
@@ -495,7 +511,7 @@ export function PatientMiniDrive({
                     type="button"
                     disabled={uploading}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 border border-[#166534] bg-white px-3 py-1.5 text-xs font-bold text-[#166534] hover:bg-[#ECF5EE] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 border border-[#0B7A5C] bg-white px-3 py-1.5 text-xs font-bold text-[#0B7A5C] hover:bg-[#E4F2EC] disabled:opacity-50"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     Choose File
@@ -503,20 +519,20 @@ export function PatientMiniDrive({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 border border-[#E5E9E6] bg-[#FAFBF9] p-3 sm:grid-cols-12">
+              <div className="grid grid-cols-1 gap-2 border border-[#E7EBE8] bg-[#F2F5F3] p-3 sm:grid-cols-12">
                 <input
                   type="text"
                   value={reportTitle}
                   onChange={(e) => setReportTitle(e.target.value)}
                   placeholder="Document title (optional)"
-                  className="border border-[#D8DDD6] bg-white px-3 py-1.5 text-sm text-[#161A17] outline-none focus:border-[#166534] sm:col-span-6"
+                  className="border border-[#D8E0DB] bg-white px-3 py-1.5 text-sm text-[#1A2421] outline-none focus:border-[#0B7A5C] sm:col-span-6"
                 />
                 <select
                   value={reportCategory}
                   onChange={(e) =>
                     setReportCategory(e.target.value as PatientReportRecord["category"])
                   }
-                  className="border border-[#D8DDD6] bg-white px-3 py-1.5 text-sm text-[#161A17] outline-none focus:border-[#166534] sm:col-span-4"
+                  className="border border-[#D8E0DB] bg-white px-3 py-1.5 text-sm text-[#1A2421] outline-none focus:border-[#0B7A5C] sm:col-span-4"
                 >
                   {REPORT_CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -528,16 +544,16 @@ export function PatientMiniDrive({
                   type="button"
                   disabled={uploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="bg-[#166534] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14532D] disabled:opacity-50 sm:col-span-2"
+                  className="bg-[#0B7A5C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#085C46] disabled:opacity-50 sm:col-span-2"
                 >
                   Upload
                 </button>
               </div>
 
               {reports.length === 0 ? (
-                <div className="border border-dashed border-[#D8DDD6] p-8 text-center space-y-3">
-                  <FolderOpen className="mx-auto h-8 w-8 text-[#166534]" />
-                  <div className="text-sm font-bold text-[#161A17]">No files uploaded yet</div>
+                <div className="border border-dashed border-[#D8E0DB] p-8 text-center space-y-3">
+                  <FolderOpen className="mx-auto h-8 w-8 text-[#0B7A5C]" />
+                  <div className="text-sm font-bold text-[#1A2421]">No files uploaded yet</div>
                   <div className="flex flex-wrap justify-center gap-2 pt-1">
                     {SAMPLE_REPORTS.map((sample) => (
                       <button
@@ -545,7 +561,7 @@ export function PatientMiniDrive({
                         type="button"
                         disabled={uploading}
                         onClick={() => handleLoadSample(sample)}
-                        className="border border-[#CEDFD1] bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-[#166534] hover:bg-[#ECF5EE] disabled:opacity-50"
+                        className="border border-[#D2E8DE] bg-[#F2F5F3] px-3 py-1.5 text-xs font-semibold text-[#0B7A5C] hover:bg-[#E4F2EC] disabled:opacity-50"
                       >
                         {sample.label}
                       </button>
@@ -553,51 +569,51 @@ export function PatientMiniDrive({
                   </div>
                 </div>
               ) : (
-                <div className="overflow-x-auto border border-[#D8DDD6]">
+                <div className="overflow-x-auto border border-[#D8E0DB]">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#D8DDD6] bg-[#F8F9F8] text-xs uppercase text-[#3E4C43]">
+                      <tr className="border-b border-[#D8E0DB] bg-[#F2F5F3] text-xs uppercase text-[#5C6B65]">
                         <th className="px-3 py-2.5 font-bold">Name</th>
                         <th className="px-3 py-2.5 font-bold">Category</th>
                         <th className="px-3 py-2.5 font-bold">Size</th>
                         <th className="px-3 py-2.5 font-bold text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E9E6]">
+                    <tbody className="divide-y divide-[#E7EBE8]">
                       {reports.map((rep) => {
                         const isImage = rep.mime_type?.startsWith("image/");
                         const expanded = Boolean(expandedTextIds[rep.id]);
                         return (
-                          <tr key={rep.id} className="align-top hover:bg-[#FAFBF9]">
+                          <tr key={rep.id} className="align-top hover:bg-[#F2F5F3]">
                             <td className="px-3 py-2.5">
                               <div className="flex items-start gap-2">
                                 {isImage ? (
-                                  <FileImage className="mt-0.5 h-4 w-4 shrink-0 text-[#166534]" />
+                                  <FileImage className="mt-0.5 h-4 w-4 shrink-0 text-[#0B7A5C]" />
                                 ) : (
-                                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#166534]" />
+                                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#0B7A5C]" />
                                 )}
                                 <div>
-                                  <div className="font-bold text-[#161A17]">{rep.title}</div>
-                                  <div className="text-xs text-[#52504B]">{rep.filename}</div>
+                                  <div className="font-bold text-[#1A2421]">{rep.title}</div>
+                                  <div className="text-xs text-[#5C6B65]">{rep.filename}</div>
                                   {expanded && (
-                                    <div className="mt-2 space-y-2 border border-[#D8DDD6] bg-white p-3 text-xs text-[#161A17]">
+                                    <div className="mt-2 space-y-2 border border-[#D8E0DB] bg-white p-3 text-xs text-[#1A2421]">
                                       {rep.file_data_url && isImage && (
                                         <img
                                           src={rep.file_data_url}
                                           alt={rep.title}
-                                          className="max-h-56 border border-[#D8DDD6] object-contain"
+                                          className="max-h-56 border border-[#D8E0DB] object-contain"
                                         />
                                       )}
                                       {rep.ai_analysis && (
-                                        <div className="border-b border-[#E5E9E6] pb-2 space-y-1">
-                                          <div className="font-bold text-[#166534]">Summary</div>
-                                          <p className="text-xs text-[#161A17]">
+                                        <div className="border-b border-[#E7EBE8] pb-2 space-y-1">
+                                          <div className="font-bold text-[#0B7A5C]">Summary</div>
+                                          <p className="text-xs text-[#1A2421]">
                                             {rep.ai_analysis.patient_friendly_summary ||
                                               rep.ai_analysis.summary}
                                           </p>
                                         </div>
                                       )}
-                                      <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] text-[#3E4C43]">
+                                      <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] text-[#5C6B65]">
                                         {rep.extracted_text}
                                       </pre>
                                     </div>
@@ -605,11 +621,11 @@ export function PatientMiniDrive({
                                 </div>
                               </div>
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-xs text-[#3E4C43]">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-xs text-[#5C6B65]">
                               {REPORT_CATEGORIES.find((c) => c.value === rep.category)?.label ||
                                 rep.category}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-xs text-[#3E4C43]">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-xs text-[#5C6B65]">
                               {formatBytes(rep.file_size)}
                             </td>
                             <td className="whitespace-nowrap px-3 py-2.5 text-right">
@@ -622,7 +638,7 @@ export function PatientMiniDrive({
                                       [rep.id]: !prev[rep.id],
                                     }))
                                   }
-                                  className="inline-flex items-center gap-1 border border-[#D8DDD6] bg-white px-2.5 py-1 text-xs font-bold text-[#161A17] hover:bg-[#EDF4EE]"
+                                  className="inline-flex items-center gap-1 border border-[#D8E0DB] bg-white px-2.5 py-1 text-xs font-bold text-[#1A2421] hover:bg-[#E4F2EC]"
                                 >
                                   {expanded ? (
                                     <ChevronUp className="h-3.5 w-3.5" />
@@ -635,7 +651,7 @@ export function PatientMiniDrive({
                                   type="button"
                                   disabled={analyzingReportId === rep.id}
                                   onClick={() => handleAnalyzeReport(rep.id)}
-                                  className="inline-flex items-center gap-1 border border-[#D8DDD6] bg-white px-2.5 py-1 text-xs font-bold text-[#166534] hover:bg-[#ECF5EE] disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 border border-[#D8E0DB] bg-white px-2.5 py-1 text-xs font-bold text-[#0B7A5C] hover:bg-[#E4F2EC] disabled:opacity-50"
                                 >
                                   {analyzingReportId === rep.id ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -649,7 +665,7 @@ export function PatientMiniDrive({
                                   disabled={deletingReportId === rep.id}
                                   onClick={() => handleDeleteReport(rep.id)}
                                   aria-label={`Delete ${rep.title}`}
-                                  className="inline-flex items-center border border-[#D8DDD6] bg-white px-2 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                                  className="inline-flex items-center border border-[#D8E0DB] bg-white px-2 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -664,18 +680,18 @@ export function PatientMiniDrive({
               )}
 
               {driveAnalysis && (
-                <div className="border border-[#CEDFD1] bg-[#FAFBF9] p-4 space-y-2 text-sm">
+                <div className="border border-[#D2E8DE] bg-[#F2F5F3] p-4 space-y-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#166534]">Pooled File Summary</span>
+                    <span className="font-bold text-[#0B7A5C]">Pooled File Summary</span>
                     <button
                       type="button"
                       onClick={() => setDriveAnalysis(null)}
-                      className="text-xs underline text-[#3E4C43]"
+                      className="text-xs underline text-[#5C6B65]"
                     >
                       Close
                     </button>
                   </div>
-                  <p className="text-sm text-[#161A17]">{driveAnalysis.overall_summary}</p>
+                  <p className="text-sm text-[#1A2421]">{driveAnalysis.overall_summary}</p>
                   {driveAnalysis.critical_alerts.length > 0 && (
                     <ul className="list-disc pl-5 text-xs font-semibold text-rose-800">
                       {driveAnalysis.critical_alerts.map((alert, i) => (
@@ -690,23 +706,23 @@ export function PatientMiniDrive({
 
           {section === "allergies" && (
             <div className="space-y-4">
-              <h2 className={`font-title border-b border-[#E5E9E6] pb-3 text-[#161A17] ${seniorMode ? "text-2xl" : "text-xl"}`}>
+              <h2 className={`font-title border-b border-[#E7EBE8] pb-3 text-[#1A2421] ${seniorMode ? "text-2xl" : "text-xl"}`}>
                 Allergies
               </h2>
 
-              <form onSubmit={handleAddAllergy} className="grid grid-cols-1 gap-2 border border-[#E5E9E6] bg-[#FAFBF9] p-3 sm:grid-cols-12">
+              <form onSubmit={handleAddAllergy} className="grid grid-cols-1 gap-2 border border-[#E7EBE8] bg-[#F2F5F3] p-3 sm:grid-cols-12">
                 <input
                   type="text"
                   required
                   value={allergen}
                   onChange={(e) => setAllergen(e.target.value)}
                   placeholder="Allergen (e.g. Penicillin)"
-                  className="border border-[#D8DDD6] bg-white px-3 py-1.5 text-sm text-[#161A17] sm:col-span-4"
+                  className="border border-[#D8E0DB] bg-white px-3 py-1.5 text-sm text-[#1A2421] sm:col-span-4"
                 />
                 <select
                   value={allergyType}
                   onChange={(e) => setAllergyType(e.target.value as PatientAllergyItem["allergy_type"])}
-                  className="border border-[#D8DDD6] bg-white px-2.5 py-1.5 text-sm text-[#161A17] sm:col-span-2"
+                  className="border border-[#D8E0DB] bg-white px-2.5 py-1.5 text-sm text-[#1A2421] sm:col-span-2"
                 >
                   <option value="drug">Drug</option>
                   <option value="food">Food</option>
@@ -716,7 +732,7 @@ export function PatientMiniDrive({
                 <select
                   value={severity}
                   onChange={(e) => setSeverity(e.target.value as PatientAllergyItem["severity"])}
-                  className="border border-[#D8DDD6] bg-white px-2.5 py-1.5 text-sm text-[#161A17] sm:col-span-2"
+                  className="border border-[#D8E0DB] bg-white px-2.5 py-1.5 text-sm text-[#1A2421] sm:col-span-2"
                 >
                   <option value="mild">Mild</option>
                   <option value="moderate">Moderate</option>
@@ -727,38 +743,38 @@ export function PatientMiniDrive({
                   value={reaction}
                   onChange={(e) => setReaction(e.target.value)}
                   placeholder="Reaction (optional)"
-                  className="border border-[#D8DDD6] bg-white px-3 py-1.5 text-sm text-[#161A17] sm:col-span-2"
+                  className="border border-[#D8E0DB] bg-white px-3 py-1.5 text-sm text-[#1A2421] sm:col-span-2"
                 />
                 <button
                   type="submit"
                   disabled={addingAllergy || !allergen.trim()}
-                  className="bg-[#166534] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14532D] disabled:opacity-50 sm:col-span-2"
+                  className="bg-[#0B7A5C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#085C46] disabled:opacity-50 sm:col-span-2"
                 >
                   {addingAllergy ? "Saving..." : "Add"}
                 </button>
               </form>
 
               {allergies.length === 0 ? (
-                <p className="text-sm text-[#52504B]">No allergies recorded.</p>
+                <p className="text-sm text-[#5C6B65]">No allergies recorded.</p>
               ) : (
-                <div className="divide-y divide-[#E5E9E6] border border-[#D8DDD6]">
+                <div className="divide-y divide-[#E7EBE8] border border-[#D8E0DB]">
                   {allergies.map((item) => (
                     <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-[#161A17]">{item.allergen}</span>
+                        <span className="font-bold text-[#1A2421]">{item.allergen}</span>
                         <span className={`border px-2 py-0.5 text-[11px] font-bold uppercase ${severityStyle(item.severity)}`}>
                           {item.severity}
                         </span>
-                        <span className="text-xs text-[#52504B]">
+                        <span className="text-xs text-[#5C6B65]">
                           {item.allergy_type}
-                          {item.reaction ? ` · ${item.reaction}` : ""}
+                          {item.reaction ? ` Â· ${item.reaction}` : ""}
                         </span>
                       </div>
                       <button
                         type="button"
                         disabled={deletingAllergyId === item.id}
                         onClick={() => handleDeleteAllergy(item.id)}
-                        className="inline-flex items-center gap-1 border border-[#D8DDD6] bg-white px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                        className="inline-flex items-center gap-1 border border-[#D8E0DB] bg-white px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Remove
@@ -772,11 +788,11 @@ export function PatientMiniDrive({
 
           {section === "access" && (
             <div className="space-y-4">
-              <h2 className={`font-title border-b border-[#E5E9E6] pb-3 text-[#161A17] ${seniorMode ? "text-2xl" : "text-xl"}`}>
+              <h2 className={`font-title border-b border-[#E7EBE8] pb-3 text-[#1A2421] ${seniorMode ? "text-2xl" : "text-xl"}`}>
                 Doctor Access
               </h2>
 
-              <div className="divide-y divide-[#E5E9E6] border border-[#D8DDD6]">
+              <div className="divide-y divide-[#E7EBE8] border border-[#D8E0DB]">
                 {doctors.map((doc) => {
                   const conn = connectionMap.get(doc.id);
                   const status = conn?.status || "none";
@@ -784,16 +800,16 @@ export function PatientMiniDrive({
                   return (
                     <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                       <div>
-                        <div className="font-bold text-[#161A17]">{doc.full_name}</div>
-                        <div className="text-xs text-[#52504B]">
+                        <div className="font-bold text-[#1A2421]">{doc.full_name}</div>
+                        <div className="text-xs text-[#5C6B65]">
                           {doc.specialization}
-                          {doc.hospital_name ? ` · ${doc.hospital_name}` : ""}
+                          {doc.hospital_name ? ` Â· ${doc.hospital_name}` : ""}
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         {status === "connected" && (
                           <>
-                            <span className="inline-flex items-center gap-1 border border-[#CEDFD1] bg-[#ECF5EE] px-2.5 py-1 text-xs font-bold text-[#166534]">
+                            <span className="inline-flex items-center gap-1 border border-[#D2E8DE] bg-[#E4F2EC] px-2.5 py-1 text-xs font-bold text-[#0B7A5C]">
                               <ShieldCheck className="h-3.5 w-3.5" />
                               Connected
                             </span>
@@ -801,7 +817,7 @@ export function PatientMiniDrive({
                               <button
                                 type="button"
                                 onClick={() => onOpenIntake(doc.id)}
-                                className="border border-[#D8DDD6] bg-white px-3 py-1 text-xs font-bold text-[#161A17] hover:bg-[#EDF4EE]"
+                                className="border border-[#D8E0DB] bg-white px-3 py-1 text-xs font-bold text-[#1A2421] hover:bg-[#E4F2EC]"
                               >
                                 Open Chat
                               </button>
@@ -822,7 +838,7 @@ export function PatientMiniDrive({
                               type="button"
                               disabled={busy}
                               onClick={() => handleConnectionChange(doc.id, "connected")}
-                              className="bg-[#166534] px-3 py-1 text-xs font-bold text-white hover:bg-[#14532D] disabled:opacity-50"
+                              className="bg-[#0B7A5C] px-3 py-1 text-xs font-bold text-white hover:bg-[#085C46] disabled:opacity-50"
                             >
                               Approve
                             </button>
@@ -830,7 +846,7 @@ export function PatientMiniDrive({
                               type="button"
                               disabled={busy}
                               onClick={() => handleConnectionChange(doc.id, "revoked")}
-                              className="border border-[#D8DDD6] bg-white px-3 py-1 text-xs font-bold text-[#3E4C43] hover:bg-slate-50 disabled:opacity-50"
+                              className="border border-[#D8E0DB] bg-white px-3 py-1 text-xs font-bold text-[#5C6B65] hover:bg-slate-50 disabled:opacity-50"
                             >
                               Decline
                             </button>
@@ -841,7 +857,7 @@ export function PatientMiniDrive({
                             type="button"
                             disabled={busy}
                             onClick={() => handleConnectionChange(doc.id, "connected")}
-                            className="border border-[#166534] bg-white px-3 py-1 text-xs font-bold text-[#166534] hover:bg-[#ECF5EE] disabled:opacity-50"
+                            className="border border-[#0B7A5C] bg-white px-3 py-1 text-xs font-bold text-[#0B7A5C] hover:bg-[#E4F2EC] disabled:opacity-50"
                           >
                             Grant Access
                           </button>
@@ -856,15 +872,38 @@ export function PatientMiniDrive({
 
           {section === "history" && (
             <div className="space-y-4">
-              <h2 className={`font-title border-b border-[#E5E9E6] pb-3 text-[#161A17] ${seniorMode ? "text-2xl" : "text-xl"}`}>
-                Intake History
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7EBE8] pb-3">
+                <h2 className={`font-title text-[#1A2421] ${seniorMode ? "text-2xl" : "text-xl"}`}>
+                  Intake History
+                </h2>
+                <button
+                  type="button"
+                  disabled={summarizingHistory}
+                  onClick={handleSummarizeHistory}
+                  className="flex items-center gap-2 border border-[#0B7A5C] bg-[#0B7A5C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#085C46] disabled:opacity-50"
+                >
+                  {summarizingHistory ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )}
+                  Summarize All Conversations
+                </button>
+              </div>
+              {historySummary && (
+                <div className="border border-[#D2E8DE] bg-[#E4F2EC] p-4">
+                  <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#0B7A5C]">
+                    <Sparkles className="h-3.5 w-3.5" /> AI History Summary
+                  </div>
+                  <p className="whitespace-pre-wrap text-sm text-[#1A2421]">{historySummary}</p>
+                </div>
+              )}
               {intakeSummary.length === 0 ? (
-                <p className="text-sm text-[#52504B]">No intake messages logged yet.</p>
+                <p className="text-sm text-[#5C6B65]">No intake messages logged yet.</p>
               ) : (
-                <ul className="divide-y divide-[#E5E9E6] border border-[#D8DDD6]">
+                <ul className="divide-y divide-[#E7EBE8] border border-[#D8E0DB]">
                   {intakeSummary.map((item, idx) => (
-                    <li key={idx} className="px-4 py-3 text-sm text-[#161A17]">
+                    <li key={idx} className="px-4 py-3 text-sm text-[#1A2421]">
                       {item}
                     </li>
                   ))}

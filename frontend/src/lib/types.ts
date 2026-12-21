@@ -385,6 +385,13 @@ export interface PatientMiniDriveResponse {
   intake_summary: string[];
 }
 
+export interface ConversationSummaryResponse {
+  patient_id: string;
+  summary: string;
+  entry_count: number;
+  summarized_at: string;
+}
+
 export interface DriveAnalysisResponse {
   patient_id: string;
   overall_summary: string;

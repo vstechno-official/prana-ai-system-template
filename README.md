@@ -13,7 +13,7 @@ Prana is the name of the framework/system. The sample clinic, doctors, and patie
 
 | Portal | What it does |
 | --- | --- |
-| **Patient** | Pick a doctor by language/specialty, book a slot, answer one intake question at a time, upload a lab PDF (parsed in the browser), chat in English, Hindi, or Marathi |
+| **Patient** | Pick a doctor by language/specialty, book a slot, answer one intake question at a time, upload a lab PDF (parsed in the browser), chat in English, Hindi, or Marathi, and get an AI summary of all past conversations in their Intake Log |
 | **Doctor** | Queue, visit brief generated from chat + report text, locked after-visit instructions, append-only record log, appointments |
 | **Hospital** | Doctors, appointments, fees, certificates, and a custom public page with booking, reviews, and Prana widgets |
 
@@ -27,6 +27,7 @@ The model does **not** diagnose or invent medicines. After-visit chat may only u
 | Intake chat | Live model, one question per turn, follows that doctor's brief rules |
 | Clinical brief | Live model turns chat + PDF text into HTML for the doctor |
 | After-visit Q&A | Live model, answers only from locked instructions |
+| History summary | Live model summarizes all of the patient's conversations across doctors into one plain-language history entry (deterministic fallback if the model is down) |
 
 Gemini is used when `GEMINI_API_KEY` is set. Otherwise OpenRouter (`OPENROUTER_API_KEY`).
 

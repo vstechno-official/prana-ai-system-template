@@ -1006,6 +1006,36 @@ def test_patient_mini_drive_privacy_ai_analysis_and_treatment(client, monkeypatc
     assert client.delete(f"/api/patients/{patient_id}/reports/{report_id}").status_code == 200
 
 
+def test_patient_history_summary_ai_and_fallback(client, monkeypatch):
+    patient_id = "22222222-2222-4222-8222-222222222201"
+
+    captured = []
+
+    async def fake_summary_llm(messages, temperature=0.25, max_tokens=1200):
+        captured.append(messages)
+        return "Summary: patient reported symptoms and received a care plan."
+
+    monkeypatch.setattr(openrouter_module.openrouter_client, "chat_completion", fake_summary_llm)
+    resp = client.post(f"/api/patients/{patient_id}/drive/history-summary", json={"language": "en-IN"})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["entry_count"] > 0
+    assert "Summary:" in body["summary"]
+    assert len(captured) == 1
+    assert "Patient" in captured[0][1]["content"]
+
+    # LLM failure falls back to deterministic summary
+    async def failing_llm(messages, temperature=0.25, max_tokens=1200):
+        raise RuntimeError("down")
+
+    monkeypatch.setattr(openrouter_module.openrouter_client, "chat_completion", failing_llm)
+    fallback = client.post(f"/api/patients/{patient_id}/drive/history-summary", json={})
+    assert fallback.status_code == 200
+    assert "logged event(s)" in fallback.json()["summary"]
+
+    assert client.post("/api/patients/does-not-exist/drive/history-summary", json={}).status_code == 404
+
+
 def test_minimal_doctor_registration_experience_associations_and_reviews(client, monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "")
     monkeypatch.setattr(settings, "openrouter_api_key", "")
