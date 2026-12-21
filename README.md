@@ -8,14 +8,14 @@ An open-source clinic intake and follow-up **template**. Three portals — patie
 
 Prana is the name of the framework/system. The sample clinic, doctors, and patients are demo data you are meant to replace. (And no, the name is not a coincidence — it is a pun for when Hanuman ji acquired the sanjeevani herb and brought Lakshman ji's life back. Thank Srirama, you noticed it.)
 
-An equilateral-triangle based system where AI is the center and hospital, doctor and patient get equal attention. "
-The AI is not a fourth member sitting above them — it is a medium of communication as Sri Krishna said in the BG"
+An equilateral-triangle based system where AI is the center and hospital, doctor and patient get equal attention. The AI is not a fourth member sitting above them — it is a medium of communication as Sri Krishna said in the BG.
 
 <p align="center">
-  <img src="frontend/public/docs/prana-history-summary.png" alt="AI history summary in the patient Intake Log" width="880">
+  <img src="frontend/public/docs/doctor-demo.gif" alt="Doctor console walkthrough: queue, clinical brief, after-visit plan, full chat, appointments" width="880">
 </p>
-<p align="center"><sub><a href="frontend/public/docs/prana-history-summary.png">AI history summary preview</a> — patient Intake Log with one-click summary of all past conversations</sub></p>
-##What you get
+<p align="center"><sub><a href="frontend/public/docs/doctor-demo.gif">Doctor console walkthrough</a> — sign in, patient queue, AI clinical brief, locked after-visit plan, full chat, and appointments</sub></p>
+
+## What you get
 
 | Portal | What it does |
 | --- | --- |
