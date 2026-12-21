@@ -10,6 +10,10 @@ Prana is the name of the framework/system. The sample clinic, doctors, and patie
 
 An equilateral-triangle based system where AI is the center and hospital, doctor and patient get equal attention. The AI is not a fourth member sitting above them — it is a medium of communication.
 
+<p align="center">
+  <img src="frontend/public/docs/prana-history-summary.png" alt="AI history summary in the patient Intake Log" width="880">
+</p>
+<p align="center"><sub><a href="frontend/public/docs/prana-history-summary.png">AI history summary preview</a> — patient Intake Log with one-click summary of all past conversations</sub></p>
 ## What you get
 
 | Portal | What it does |
