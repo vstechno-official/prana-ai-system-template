@@ -153,3 +153,5 @@ cd frontend && npx tsc --noEmit && npm run build
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Jai shree hari! Jai Bholenath! Jai Maa Kali! Ganpati bappa morya!
